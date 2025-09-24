@@ -8,7 +8,7 @@ const FunctionalInput = ({ name }) => {
     one to store the To-Do's
     and the other to store the value of the input field
   */
-  const [todos, setTodos] = useState([{id: crypto.randomUUID(), text:'Just some demo tasks'}, {id: crypto.randomUUID(), text: 'As an example'}]);
+  const [todos, setTodos] = useState([{id: crypto.randomUUID(), text:'Just some demo tasks', isEditing: false}, {id: crypto.randomUUID(), text: 'As an example', isEditing: false}]);
   const [inputVal, setInputVal] = useState('');
 
   const handleInputChange = (e) => {
@@ -24,6 +24,26 @@ const FunctionalInput = ({ name }) => {
   const handleDelete = (id) =>{
     setTodos((prevTodos => prevTodos.filter((todo) => todo.id !== id)));
   }
+
+    const handleResubmit = (event, id) => {
+        setTodos(prevTodos =>
+            prevTodos.map(todo =>
+            todo.id === id
+                ? { ...todo, text: event.target.value}
+                : todo
+            )
+        );
+    };
+
+    const toggleEditing = (id) =>{
+        setTodos(prevTodos =>
+            prevTodos.map(todo =>
+            todo.id === id
+                ? { ...todo, isEditing: !todo.isEditing}
+                : todo
+            )
+        );
+    }
 
   return (
     <section>
@@ -46,10 +66,18 @@ const FunctionalInput = ({ name }) => {
       <ul>
         {todos.map((todo) => {
           return (
-            <li key={todo.id}>
+            todo.isEditing ?
+            (
+                <li key={todo.id}>
+                    <input type="text" value={todo.text} onChange={(e) => handleResubmit(e, todo.id)}/>
+                    <button onClick={()=> toggleEditing(todo.id)}>Resubmit</button>
+                </li>
+            )
+            : (<li key={todo.id}>
                 {todo.text}
                 <button onClick={() => handleDelete(todo.id)}>Delete</button>
-            </li>
+                <button onClick={() => toggleEditing(todo.id)}>Edit</button>
+            </li>)
             
           )})}
       </ul>
