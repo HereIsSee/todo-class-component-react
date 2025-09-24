@@ -6,12 +6,13 @@ class ClassInput extends Component {
     super(props);
 
     this.state = {
-      todos: ['Just some demo tasks', 'As an example'],
+      todos: [{id: crypto.randomUUID(), text:'Just some demo tasks'}, {id: crypto.randomUUID(), text: 'As an example'}],
       inputVal: '',
     };
 
     this.handleInputChange = this.handleInputChange.bind(this);
     this.handleSubmit = this.handleSubmit.bind(this);
+    this.handleDelete = this.handleDelete.bind(this);
   }
 
   handleInputChange(e) {
@@ -24,10 +25,17 @@ class ClassInput extends Component {
   handleSubmit(e) {
     e.preventDefault();
     this.setState((state) => ({
-      todos: state.todos.concat(state.inputVal),
+      todos: state.todos.concat({id: crypto.randomUUID(), text: state.inputVal}),
       inputVal: '',
     }));
   }
+
+  handleDelete(id){
+    this.setState((state)=> ({
+        todos: (state.todos.filter((todo) => todo.id !== id))
+    }));
+  }
+  
 
   render() {
     return (
@@ -50,7 +58,11 @@ class ClassInput extends Component {
         {/* The list of all the To-Do's, displayed */}
         <ul>
           {this.state.todos.map((todo) => (
-            <li key={todo}>{todo}</li>
+            <li key={todo.id}>
+                {todo.text}
+                <button onClick={()=>this.handleDelete(todo.id)}>Delete</button>
+            
+            </li>
           ))}
         </ul>
       </section>
