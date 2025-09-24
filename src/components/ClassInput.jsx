@@ -7,13 +7,15 @@ class ClassInput extends Component {
     super(props);
 
     this.state = {
-      todos: [{id: crypto.randomUUID(), text:'Just some demo tasks'}, {id: crypto.randomUUID(), text: 'As an example'}],
+      todos: [{id: crypto.randomUUID(), text:'Just some demo tasks', isEditing: false}, {id: crypto.randomUUID(), text: 'As an example', isEditing: false}],
       inputVal: '',
     };
 
     this.handleInputChange = this.handleInputChange.bind(this);
     this.handleSubmit = this.handleSubmit.bind(this);
     this.handleDelete = this.handleDelete.bind(this);
+    this.handleResubmit = this.handleResubmit.bind(this);
+    this.toggleEditing = this.toggleEditing.bind(this);
   }
 
   handleInputChange(e) {
@@ -36,6 +38,26 @@ class ClassInput extends Component {
         todos: (state.todos.filter((todo) => todo.id !== id))
     }));
   }
+
+    handleResubmit(event, id){
+        this.setState(state => ({
+            todos: state.todos.map(todo =>
+            todo.id === id
+                ? { ...todo, text: event.target.value}
+                : todo
+            ),  
+        }));
+    };
+
+    toggleEditing(id){
+        this.setState(state => ({
+            todos: this.state.todos.map(todo =>
+            todo.id === id
+                ? { ...todo, isEditing: !todo.isEditing}
+                : todo
+            )
+        }));
+    }
   
 
   render() {
@@ -60,11 +82,17 @@ class ClassInput extends Component {
         {/* The list of all the To-Do's, displayed */}
         <ul>
           {this.state.todos.map((todo) => (
-            <li key={todo.id}>
+            todo.isEditing ? (
+                <li key={todo.id}>
+                    <input type="text" value={todo.text} onChange={(e) => this.handleResubmit(e, todo.id)}/>
+                    <button onClick={()=> this.toggleEditing(todo.id)}>Resubmit</button>
+                </li>
+            ) :
+            (<li key={todo.id}>
                 {todo.text}
-                <button onClick={()=>this.handleDelete(todo.id)}>Delete</button>
-            
-            </li>
+                <button onClick={()=> this.handleDelete(todo.id)}>Delete</button>
+                <button onClick={() => this.toggleEditing(todo.id)}>Edit</button>
+            </li>)
           ))}
         </ul>
       </section>
